@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <title>Uvicorn Load Testing Lab</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23b9f36b'/%3E%3Cpath d='M23 5 10 22h9l-2 13 13-18h-9z' fill='%23151b13'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/static/css/style.css" />
+    <script src="/static/js/app.js" defer></script>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <a class="brand" href="#dashboard"
+        ><span class="brand-icon">ϟ</span
+        ><span>uvicorn<span class="brand-sub">LOAD TESTING LAB</span></span></a
+      >
+      <div class="workspace">
+        <span class="workspace-icon">L</span>
+        <div>Локальный стенд<small>Development environment</small></div>
+        <span class="dot"></span>
+      </div>
+      <div class="nav-label">РАБОЧЕЕ ПРОСТРАНСТВО</div>
+      <nav aria-label="Основная навигация">
+        <a href="#dashboard" class="active">◫ <span>Обзор стенда</span></a>
+        <a href="#testing">⌘ <span>Тестирование API</span><small>06</small></a>
+        <a href="#inspector">⌕ <span>Инспектор запросов</span></a>
+        <a href="#history">◷ <span>История запросов</span></a>
+      </nav>
+      <div class="nav-label">РЕСУРСЫ</div>
+      <nav aria-label="Ресурсы">
+        <a href="/docs" target="_blank" rel="noopener"
+          >↗ <span>Swagger UI</span></a
+        >
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="lab-note">
+          <span>◉</span
+          ><strong>Маленький сервис.<br />Большие эксперименты.</strong>
+          <p>Исследуйте поведение HTTP<br />одним запросом за раз.</p>
+        </div>
+        <div class="version">
+          <span class="dot"></span> FastAPI + Uvicorn
+          <code id="app-version">—</code>
+        </div>
+      </div>
+    </aside>
+    <div class="shell">
+      <header class="topbar">
+        <div>
+          <span class="muted">Workspace</span><span class="slash">/</span> Обзор
+          стенда
+        </div>
+        <div class="top-actions">
+          <span class="local-badge">LOCAL ENVIRONMENT</span
+          ><button
+            id="theme-toggle"
+            class="icon-button"
+            aria-label="Переключить тему"
+            title="Переключить тему"
+          >
+            ◐</button
+          ><a href="/docs" target="_blank" rel="noopener" class="docs-link"
+            >Документация ↗</a
+          >
+        </div>
+      </header>
+      <main>
+        <section id="dashboard" aria-labelledby="page-title">
+          <div class="eyebrow">
+            <span class="dot"></span> HTTP EXPERIMENT WORKSPACE
+          </div>
+          <div class="page-heading">
+            <div>
+              <h1 id="page-title">
+                Uvicorn Load Testing Lab<span class="accent">.</span>
+              </h1>
+              <p>
+                Отправляйте запросы. Наблюдайте за поведением. Исследуйте
+                пределы.
+              </p>
+            </div>
+            <button id="refresh" class="button secondary">
+              ↻ Обновить статус
+            </button>
+          </div>
+          <div class="stats">
+            <article class="stat">
+              <span class="stat-label">СТАТУС СЕРВИСА <span>◉</span></span
+              ><strong id="health-status">Проверяем…</strong
+              ><small id="health-note">GET /health</small>
+            </article>
+            <article class="stat">
+              <span class="stat-label">ЭКЗЕМПЛЯР <span>▧</span></span
+              ><strong id="instance">—</strong
+              ><small>Worker PID <code id="pid">—</code></small>
+            </article>
+            <article class="stat">
+              <span class="stat-label">UPTIME ПРОЦЕССА <span>◷</span></span
+              ><strong id="uptime">—</strong
+              ><small id="python-version">По последнему /api/info</small>
+            </article>
+            <article class="stat">
+              <span class="stat-label">ПОСЛЕДНИЙ ЗАПРОС <span>↗</span></span
+              ><strong id="last-duration">— <span class="unit">ms</span></strong
+              ><small
+                ><span id="last-status">Нет запросов</span
+                ><span class="separator">·</span
+                ><span id="last-time">—</span></small
+              >
+            </article>
+          </div>
+          <div class="notice">
+            <span class="notice-icon">ⓘ</span>
+            <p>
+              <strong>Ручные запросы, реальные результаты.</strong> Панель не
+              генерирует фоновую нагрузку. Массовые тесты — следующий этап с K6.
+            </p>
+            <span class="pill">STAGE 01</span>
+          </div>
+        </section>
+        <section id="testing" aria-labelledby="testing-title">
+          <div class="section-heading">
+            <div>
+              <h2 id="testing-title">
+                Тестирование API <span class="count">6 endpoints</span>
+              </h2>
+              <p>Выберите сценарий и отправьте запрос к текущему экземпляру.</p>
+            </div>
+            <span class="section-meta"
+              >BASE URL <code id="base-url">same-origin</code></span
+            >
+          </div>
+          <div class="endpoint-grid">
+            <form class="endpoint-card" data-endpoint="fast">
+              <div class="card-top">
+                <span class="endpoint-icon green">ϟ</span
+                ><span class="method">GET</span><code>/api/fast</code
+                ><span class="card-number">01</span>
+              </div>
+              <h3>Быстрый ответ</h3>
+              <p>
+                Минимальная обработка для измерения базовой производительности
+                HTTP.
+              </p>
+              <div class="input-area">
+                <div class="parameter-note">
+                  Без параметров <span>JSON response</span>
+                </div>
+              </div>
+              <div class="card-footer">
+                <output class="card-result" aria-live="polite"
+                  >Готов к запросу</output
+                ><button class="send-button" type="submit">
+                  Отправить <span>↗</span>
+                </button>
+              </div>
+            </form>
+            <form class="endpoint-card" data-endpoint="delay">
+              <div class="card-top">
+                <span class="endpoint-icon blue">◷</span
+                ><span class="method">GET</span><code>/api/delay</code
+                ><span class="card-number">02</span>
+              </div>
+              <h3>Асинхронная задержка</h3>
+              <p>
+                Ожидание через asyncio.sleep(). Event loop остаётся свободным
+                для других запросов.
+              </p>
+              <div class="input-area">
+                <label for="delay-ms">Задержка <span>0–10 000 ms</span></label>
+                <div class="input-wrap">
+                  <input
+                    id="delay-ms"
+                    name="ms"
+                    type="number"
+                    min="0"
+                    max="10000"
+                    step="1"
+                    value="500"
+                    required
+                  /><span>ms</span>
+                </div>
+              </div>
+              <div class="card-footer">
+                <output class="card-result" aria-live="polite"
+                  >Готов к запросу</output
+                ><button class="send-button" type="submit">
+                  Отправить <span>↗</span>
+                </button>
+              </div>
+            </form>
+            <form class="endpoint-card" data-endpoint="cpu">
+              <div class="card-top">
+                <span class="endpoint-icon orange">▦</span
+                ><span class="method">GET</span><code>/api/cpu</code
+                ><span class="card-number">03</span>
+              </div>
+              <h3>
+                Нагрузка на CPU <span class="mini-warning">BLOCKING</span>
+              </h3>
+              <p>
+                Вычислительный цикл намеренно блокирует event loop текущего
+                worker-процесса.
+              </p>
+              <div class="input-area">
+                <label for="cpu-ms">Длительность <span>1–2 000 ms</span></label>
+                <div class="input-wrap">
+                  <input
+                    id="cpu-ms"
+                    name="ms"
+                    type="number"
+                    min="1"
+                    max="2000"
+                    step="1"
+                    value="100"
+                    required
+                  /><span>ms</span>
+                </div>
+              </div>
+              <div class="card-footer">
+                <output class="card-result" aria-live="polite"
+                  >Готов к запросу</output
+                ><button class="send-button" type="submit">
+                  Отправить <span>↗</span>
+                </button>
+              </div>
+            </form>
+            <form class="endpoint-card" data-endpoint="status">
+              <div class="card-top">
+                <span class="endpoint-icon rose">⌁</span
+                ><span class="method">GET</span><code>/api/status/{code}</code
+                ><span class="card-number">04</span>
+              </div>
+              <h3>HTTP-статус</h3>
+              <p>
+                Имитация успешных ответов и ошибок. Процесс продолжает работать.
+              </p>
+              <div class="input-area">
+                <label for="status-code"
+                  >Код ответа <span>5 сценариев</span></label
+                ><select id="status-code" name="code">
+                  <option value="200">200 — OK</option>
+                  <option value="400">400 — Bad Request</option>
+                  <option value="429">429 — Too Many Requests</option>
+                  <option value="500">500 — Internal Server Error</option>
+                  <option value="503">503 — Service Unavailable</option>
+                </select>
+              </div>
+              <div class="card-footer">
+                <output class="card-result" aria-live="polite"
+                  >Готов к запросу</output
+                ><button class="send-button" type="submit">
+                  Отправить <span>↗</span>
+                </button>
+              </div>
+            </form>
+            <form class="endpoint-card" data-endpoint="payload">
+              <div class="card-top">
+                <span class="endpoint-icon violet">▤</span
+                ><span class="method">GET</span><code>/api/payload</code
+                ><span class="card-number">05</span>
+              </div>
+              <h3>Размер ответа</h3>
+              <p>
+                Текстовое тело точного размера для исследования пропускной
+                способности.
+              </p>
+              <div class="input-area">
+                <label for="payload-kb"
+                  >Размер тела <span>1–1 024 KiB</span></label
+                >
+                <div class="input-wrap">
+                  <input
+                    id="payload-kb"
+                    name="kb"
+                    type="number"
+                    min="1"
+                    max="1024"
+                    step="1"
+                    value="100"
+                    required
+                  /><span>KiB</span>
+                </div>
+              </div>
+              <div class="card-footer">
+                <output class="card-result" aria-live="polite"
+                  >Готов к запросу</output
+                ><button class="send-button" type="submit">
+                  Отправить <span>↗</span>
+                </button>
+              </div>
+            </form>
+            <form class="endpoint-card" data-endpoint="echo">
+              <div class="card-top">
+                <span class="endpoint-icon teal">{ }</span
+                ><span class="method post">POST</span><code>/api/echo</code
+                ><span class="card-number">06</span>
+              </div>
+              <h3>JSON Echo</h3>
+              <p>
+                Отправьте JSON и получите его обратно. Лимит входного тела — 64
+                KiB.
+              </p>
+              <div class="input-area">
+                <label for="echo-json"
+                  >Тело запроса <span>application/json</span></label
+                ><textarea
+                  id="echo-json"
+                  name="json"
+                  rows="2"
+                  spellcheck="false"
+                >
+{"message": "Hello, lab!"}</textarea>
+              </div>
+              <div class="card-footer">
+                <output class="card-result" aria-live="polite"
+                  >Готов к запросу</output
+                ><button class="send-button" type="submit">
+                  Отправить <span>↗</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+        <section id="inspector" aria-labelledby="inspector-title">
+          <div class="section-heading">
+            <div>
+              <h2 id="inspector-title">Инспектор запросов</h2>
+              <p>Полный контекст последнего ответа.</p>
+            </div>
+            <button id="copy-result" class="button secondary" disabled>
+              ⧉ Копировать
+            </button>
+          </div>
+          <div class="inspector-panel">
+            <div class="request-line">
+              <span id="inspect-method" class="method">—</span
+              ><code id="inspect-url"
+                >Отправьте первый запрос из карточки выше</code
+              ><span id="inspect-status" class="status-badge">Ожидание</span>
+            </div>
+            <div class="response-meta">
+              <span>Время <strong id="inspect-duration">—</strong></span
+              ><span>Размер тела <strong id="inspect-size">—</strong></span
+              ><span>Тип <strong id="inspect-type">—</strong></span>
+            </div>
+            <div class="response-grid">
+              <div>
+                <div class="code-label">
+                  RESPONSE BODY <small id="preview-note"></small>
+                </div>
+                <pre id="response-body" tabindex="0">
+// Здесь появится ответ сервера.</pre>
+              </div>
+              <div>
+                <div class="code-label">RESPONSE HEADERS</div>
+                <pre id="response-headers" tabindex="0">
+// Заголовки ответа</pre>
+              </div>
+            </div>
+          </div>
+          <p id="inspector-feedback" class="feedback" role="status"></p>
+        </section>
+        <section id="history" aria-labelledby="history-title">
+          <div class="section-heading">
+            <div>
+              <h2 id="history-title">
+                История запросов
+                <span class="count" id="history-count">0 / 30</span>
+              </h2>
+              <p>Только ручные запросы в текущей сессии страницы.</p>
+            </div>
+            <button id="clear-history" class="button secondary">
+              Очистить
+            </button>
+          </div>
+          <div class="history-panel">
+            <table>
+              <thead>
+                <tr>
+                  <th>ВРЕМЯ</th>
+                  <th>МЕТОД</th>
+                  <th>ENDPOINT</th>
+                  <th>СТАТУС</th>
+                  <th>ВРЕМЯ ОТВЕТА</th>
+                </tr>
+              </thead>
+              <tbody id="history-body">
+                <tr>
+                  <td colspan="5" class="empty-history">
+                    История пока пуста. Начните с GET /api/fast.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <div class="bottom-notes">
+          <p>
+            <strong>API Documentation</strong><br />Swagger позволяет изучать
+            контракты и напрямую вызывать API.
+            <a href="/docs" target="_blank" rel="noopener"
+              >Открыть Swagger UI ↗</a
+            >
+          </p>
+          <p>
+            <strong>Сравнивайте сценарии</strong><br />Delay освобождает event loop,
+            а CPU-запрос блокирует текущий worker. Сравните поведение с одним и
+            несколькими процессами.
+          </p>
+        </div>
+        <footer>
+          <span>Uvicorn Load Testing Lab</span
+          ><span
+            >FastAPI <span class="separator">/</span> Uvicorn
+            <span class="separator">/</span> Docker-ready</span
+          >
+        </footer>
+      </main>
+    </div>
+  </body>
+</html>

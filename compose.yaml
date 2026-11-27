@@ -1,0 +1,9 @@
+services:
+  uvicorn-lab:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      INSTANCE_ID: ${INSTANCE_ID:-uvicorn-1}
+      UVICORN_WORKERS: ${UVICORN_WORKERS:-1}
+    stop_grace_period: 20s

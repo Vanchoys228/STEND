@@ -1,0 +1,13 @@
+.venv
+.git
+.pytest_cache
+**/__pycache__
+*.pyc
+tests
+artifacts
+output
+.playwright-cli
+node_modules
+.env
+requirements-dev.*
+README.md
